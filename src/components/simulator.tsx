@@ -510,7 +510,7 @@ export function Simulator() {
           <li>
             Źródło:{" "}
             <a
-              className="font-medium text-emerald-800 underline-offset-2 hover:underline"
+              className="cursor-pointer font-medium text-emerald-800 underline-offset-2 hover:underline"
               href="https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=207&tab=schedule&seasonId=29&section=meskie"
               target="_blank"
               rel="noreferrer"
