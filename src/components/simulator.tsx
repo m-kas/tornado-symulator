@@ -464,16 +464,15 @@ export function Simulator() {
         <ul className="mt-4 space-y-3 text-sm leading-relaxed text-stone-700">
           <li>
             Przycisk <strong>Odśwież wyniki</strong> pobiera aktualny terminarz
-            U-13 M ze strony związku (przez publiczny reader, bo strona nie
-            udostępnia CORS).
+            na żywo (przez publiczny reader — strona związku nie udostępnia
+            CORS).
           </li>
           <li>
-            Po odświeżeniu przeliczana jest tabela, lista pozostałych meczów i
-            scenariusze.
+            Dodatkowo GitHub Actions raz dziennie zapisuje snapshot do repo
+            (`src/data/league-snapshot.json`) i odświeża stronę Pages.
           </li>
           <li>
-            Jeśli reader chwilowo nie działa, zostaje ostatni załadowany stan
-            (lub wbudowany snapshot). Źródło:{" "}
+            Źródło:{" "}
             <a
               className="font-medium text-emerald-800 underline-offset-2 hover:underline"
               href="https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=207&tab=schedule&seasonId=29&section=meskie"

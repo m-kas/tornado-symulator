@@ -7,6 +7,7 @@
     "build": "next build",
     "build:pages": "BASE_PATH=${BASE_PATH:-/tornado-symulator} next build && touch out/.nojekyll",
     "preview": "npx --yes serve out -l 4317",
+    "refresh:snapshot": "tsx scripts/refresh-snapshot.ts",
     "lint": "eslint"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

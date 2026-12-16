@@ -1,10 +1,7 @@
+import snapshotJson from "@/data/league-snapshot.json";
 import {
   FOCUS_TEAM,
   GAMES_PER_TEAM,
-  PLAYED_MATCHES,
-  REMAINING_FIXTURES,
-  SNAPSHOT_DATE,
-  TEAMS,
   type Fixture,
   type PlayedMatch,
   type TeamId,
@@ -19,60 +16,72 @@ export interface LeagueSnapshot {
   played: PlayedMatch[];
 }
 
+interface SnapshotFile {
+  asOf: string;
+  updatedAt?: string;
+  teams: TeamStanding[];
+  remaining: Fixture[];
+  played: PlayedMatch[];
+}
+
+const file = snapshotJson as SnapshotFile;
+
 export function bundledSnapshot(): LeagueSnapshot {
   return {
-    asOf: SNAPSHOT_DATE,
+    asOf: file.asOf,
     source: "bundled",
-    teams: TEAMS.map((t) => ({ ...t })),
-    remaining: REMAINING_FIXTURES.map((f) => ({ ...f })),
-    played: PLAYED_MATCHES.map((m) => ({ ...m })),
+    teams: file.teams.map((t) => ({ ...t })),
+    remaining: file.remaining.map((f) => ({ ...f })),
+    played: file.played.map((m) => ({ ...m })),
   };
 }
 
 export function emptyTeamStats(): Record<TeamId, TeamStanding> {
-  const base: Record<TeamId, Omit<TeamStanding, "points" | "played" | "wins" | "losses" | "scored" | "conceded">> =
-    {
-      tornado: {
-        id: "tornado",
-        name: "TORNADO Rzeszów",
-        shortName: "Tornado",
-      },
-      sokol: {
-        id: "sokol",
-        name: "PGE Akademia Koszykówki Sokół Łańcut",
-        shortName: "Sokół Łańcut",
-      },
-      krosno: {
-        id: "krosno",
-        name: "Akademia Koszykówki Junior Basket MOSiR Krosno",
-        shortName: "Krosno",
-      },
-      siarka: {
-        id: "siarka",
-        name: "MKKS Siarka Tarnobrzeg",
-        shortName: "Siarka",
-      },
-      stal: {
-        id: "stal",
-        name: "ZKS Stal Stalowa Wola",
-        shortName: "Stal SW",
-      },
-      basket: {
-        id: "basket",
-        name: "UKS BASKET 15 Przemyśl",
-        shortName: "Basket 15",
-      },
-      wilki: {
-        id: "wilki",
-        name: "Wilki Rzeszów",
-        shortName: "Wilki",
-      },
-      dziki: {
-        id: "dziki",
-        name: "DZIKI MIELEC",
-        shortName: "Dziki",
-      },
-    };
+  const base: Record<
+    TeamId,
+    Omit<TeamStanding, "points" | "played" | "wins" | "losses" | "scored" | "conceded">
+  > = {
+    tornado: {
+      id: "tornado",
+      name: "TORNADO Rzeszów",
+      shortName: "Tornado",
+    },
+    sokol: {
+      id: "sokol",
+      name: "PGE Akademia Koszykówki Sokół Łańcut",
+      shortName: "Sokół Łańcut",
+    },
+    krosno: {
+      id: "krosno",
+      name: "Akademia Koszykówki Junior Basket MOSiR Krosno",
+      shortName: "Krosno",
+    },
+    siarka: {
+      id: "siarka",
+      name: "MKKS Siarka Tarnobrzeg",
+      shortName: "Siarka",
+    },
+    stal: {
+      id: "stal",
+      name: "ZKS Stal Stalowa Wola",
+      shortName: "Stal SW",
+    },
+    basket: {
+      id: "basket",
+      name: "UKS BASKET 15 Przemyśl",
+      shortName: "Basket 15",
+    },
+    wilki: {
+      id: "wilki",
+      name: "Wilki Rzeszów",
+      shortName: "Wilki",
+    },
+    dziki: {
+      id: "dziki",
+      name: "DZIKI MIELEC",
+      shortName: "Dziki",
+    },
+  };
 
   const out = {} as Record<TeamId, TeamStanding>;
   for (const id of Object.keys(base) as TeamId[]) {
@@ -182,12 +191,12 @@ export function gamesLeftLabel(snapshot: LeagueSnapshot): number {
 
 export function formatTodayPl(): string {
   const now = new Date();
-  const d = new Intl.DateTimeFormat("pl-PL", {
+  return new Intl.DateTimeFormat("pl-PL", {
     timeZone: "Europe/Warsaw",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
-  }).format(now);
-  // pl-PL often gives dd.mm.yyyy
-  return d.replace(/\//g, ".");
+  })
+    .format(now)
+    .replace(/\//g, ".");
 }

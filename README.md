@@ -44,10 +44,20 @@ Repo: [m-kas/tornado-symulator](https://github.com/m-kas/tornado-symulator)
 4. Adres po deployu:
    `https://m-kas.github.io/tornado-symulator/`
 
-## Odświeżanie wyników w przeglądarce
+## Odświeżanie wyników
 
-W aplikacji jest przycisk **Odśwież wyniki** — pobiera aktualny terminarz U-13 M ze strony związku
+### W przeglądarce
+Przycisk **Odśwież wyniki** pobiera aktualny terminarz U-13 M ze strony związku
 (przez publiczny reader `r.jina.ai`, bo `podkarpackikosz.com.pl` nie udostępnia CORS).
-Tabela, pozostałe mecze i scenariusze przeliczają się od razu.
 
-Awaryjnie (gdy reader nie działa) zostaje wbudowany snapshot z `src/lib/league-data.ts`.
+### Codziennie w GitHub Actions
+Workflow `.github/workflows/refresh-snapshot.yml` raz dziennie (oraz ręcznie: Actions → Refresh league snapshot → Run workflow):
+1. pobiera terminarz,
+2. zapisuje `src/data/league-snapshot.json`,
+3. commit + push na `main` (tylko gdy coś się zmieniło),
+4. deploy Pages odpala się automatycznie po pushu.
+
+Lokalnie:
+```bash
+npm run refresh:snapshot
+```

@@ -1,12 +1,16 @@
-import type { Fixture, PlayedMatch, TeamId } from "./league-data";
+import {
+  LEAGUE_ID,
+  SEASON_ID,
+  type Fixture,
+  type PlayedMatch,
+  type TeamId,
+} from "./league-data";
 import {
   buildTeamsFromPlayed,
   formatTodayPl,
   type LeagueSnapshot,
 } from "./league-state";
 
-const LEAGUE_ID = 207;
-const SEASON_ID = 29;
 const SCHEDULE_URL = `https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=${LEAGUE_ID}&tab=schedule&seasonId=${SEASON_ID}`;
 
 /** Browser-readable proxy — official site blocks cross-origin fetches. */
