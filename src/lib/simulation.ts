@@ -1,4 +1,10 @@
-import { FOCUS_TEAM, type Fixture, type MatchOutcome, type PlayedMatch, type TeamId, type TeamStanding } from "./league-data";
+import {
+  type Fixture,
+  type MatchOutcome,
+  type PlayedMatch,
+  type TeamId,
+  type TeamStanding,
+} from "./league-data";
 import {
   bundledSnapshot,
   strengthFromTeam,
@@ -15,6 +21,11 @@ export interface SimulatedStanding extends TeamStanding {
 
 export interface ScenarioResult {
   standings: SimulatedStanding[];
+  focusPlace: number;
+  focusPoints: number;
+  focusWins: number;
+  focusLosses: number;
+  /** @deprecated alias for focusPlace */
   tornadoPlace: number;
   tornadoPoints: number;
   tornadoWins: number;
@@ -133,7 +144,7 @@ function defaultMargin(
   return [base - Math.round(margin / 2), base + Math.round(margin / 2)];
 }
 
-export function emptyOutcomes(snapshot: LeagueSnapshot = bundledSnapshot()): OutcomeMap {
+export function emptyOutcomes(snapshot: LeagueSnapshot): OutcomeMap {
   return Object.fromEntries(
     snapshot.remaining.map((f) => [f.id, "unset"]),
   ) as OutcomeMap;
@@ -141,7 +152,8 @@ export function emptyOutcomes(snapshot: LeagueSnapshot = bundledSnapshot()): Out
 
 export function applyScenario(
   outcomes: OutcomeMap,
-  snapshot: LeagueSnapshot = bundledSnapshot(),
+  snapshot: LeagueSnapshot,
+  focusTeamId: TeamId,
 ): ScenarioResult {
   const teamList = cloneTeams(snapshot);
   const teams = new Map(teamList.map((t) => [t.id, t]));
@@ -171,14 +183,18 @@ export function applyScenario(
   }
 
   const standings = rankTeams([...teams.values()], snapshot.played, simulated);
-  const tornado = standings.find((t) => t.id === FOCUS_TEAM)!;
+  const focus = standings.find((t) => t.id === focusTeamId)!;
 
   return {
     standings,
-    tornadoPlace: tornado.place,
-    tornadoPoints: tornado.points,
-    tornadoWins: tornado.wins,
-    tornadoLosses: tornado.losses,
+    focusPlace: focus.place,
+    focusPoints: focus.points,
+    focusWins: focus.wins,
+    focusLosses: focus.losses,
+    tornadoPlace: focus.place,
+    tornadoPoints: focus.points,
+    tornadoWins: focus.wins,
+    tornadoLosses: focus.losses,
   };
 }
 
@@ -211,25 +227,25 @@ export const PRESET_META: PresetMeta[] = [
     id: "optimistic",
     name: "Optymistyczny",
     description:
-      "Tornado wygrywa wszystkie pozostałe mecze; w innych wygrywają faworyci formy.",
+      "Wybrana drużyna wygrywa wszystkie pozostałe mecze; w innych wygrywają faworyci formy.",
   },
   {
     id: "realistic",
     name: "Realistyczny",
     description:
-      "Tornado wygrywa z wyraźnie słabszymi rywalami, przegrywa z topem; reszta według siły.",
+      "Wybrana drużyna wygrywa z wyraźnie słabszymi rywalami, przegrywa z topem; reszta według siły.",
   },
   {
     id: "pessimistic",
     name: "Pesymistyczny",
     description:
-      "Tornado wygrywa tylko z najsłabszym rywalem; liderzy zbierają punkty.",
+      "Wybrana drużyna wygrywa tylko z najsłabszym rywalem; liderzy zbierają punkty.",
   },
   {
     id: "title_race",
     name: "Ścieżka do 1. miejsca",
     description:
-      "Tornado wygrywa wszystko, a Krosno, Sokół i Stal gubią punkty poza meczami z Tornado.",
+      "Wybrana drużyna wygrywa wszystko, a najbliżsi rywale gubią punkty poza meczami z nią.",
   },
 ];
 
@@ -242,20 +258,21 @@ function favoritesWin(snapshot: LeagueSnapshot): OutcomeMap {
   return outcomes;
 }
 
-function setTornadoResults(
+function setFocusResults(
   snapshot: LeagueSnapshot,
+  focusTeamId: TeamId,
   outcomes: OutcomeMap,
   preferWinVs: Set<TeamId> | "all" | "weakest-only",
 ): OutcomeMap {
   const next = { ...outcomes };
-  const tornadoFixtures = snapshot.remaining.filter(
-    (f) => f.homeId === FOCUS_TEAM || f.awayId === FOCUS_TEAM,
+  const focusFixtures = snapshot.remaining.filter(
+    (f) => f.homeId === focusTeamId || f.awayId === focusTeamId,
   );
 
   let weakest: TeamId | null = null;
   if (preferWinVs === "weakest-only") {
-    weakest = [...tornadoFixtures]
-      .map((f) => (f.homeId === FOCUS_TEAM ? f.awayId : f.homeId))
+    weakest = [...focusFixtures]
+      .map((f) => (f.homeId === focusTeamId ? f.awayId : f.homeId))
       .sort(
         (a, b) =>
           strengthFromTeam(teamFromSnapshot(snapshot, a)) -
@@ -263,96 +280,93 @@ function setTornadoResults(
       )[0];
   }
 
-  for (const f of tornadoFixtures) {
-    const opponent = f.homeId === FOCUS_TEAM ? f.awayId : f.homeId;
-    let tornadoWins = false;
-    if (preferWinVs === "all") tornadoWins = true;
-    else if (preferWinVs === "weakest-only") tornadoWins = opponent === weakest;
-    else tornadoWins = preferWinVs.has(opponent);
+  for (const f of focusFixtures) {
+    const opponent = f.homeId === focusTeamId ? f.awayId : f.homeId;
+    let focusWins = false;
+    if (preferWinVs === "all") focusWins = true;
+    else if (preferWinVs === "weakest-only") focusWins = opponent === weakest;
+    else focusWins = preferWinVs.has(opponent);
 
-    const tornadoHome = f.homeId === FOCUS_TEAM;
-    next[f.id] = tornadoWins === tornadoHome ? "home" : "away";
+    const focusHome = f.homeId === focusTeamId;
+    next[f.id] = focusWins === focusHome ? "home" : "away";
   }
   return next;
 }
 
-function realisticOpponents(snapshot: LeagueSnapshot): Set<TeamId> {
-  // Win vs bottom half of remaining opponents by strength
+function realisticOpponents(
+  snapshot: LeagueSnapshot,
+  focusTeamId: TeamId,
+): Set<TeamId> {
   const opponents = snapshot.remaining
-    .filter((f) => f.homeId === FOCUS_TEAM || f.awayId === FOCUS_TEAM)
-    .map((f) => (f.homeId === FOCUS_TEAM ? f.awayId : f.homeId));
+    .filter((f) => f.homeId === focusTeamId || f.awayId === focusTeamId)
+    .map((f) => (f.homeId === focusTeamId ? f.awayId : f.homeId));
   const sorted = [...opponents].sort(
     (a, b) =>
       strengthFromTeam(teamFromSnapshot(snapshot, a)) -
       strengthFromTeam(teamFromSnapshot(snapshot, b)),
   );
-  // Keep weaker half (at least 1 if any remain)
   const keep = Math.max(1, Math.floor(sorted.length / 2));
   return new Set(sorted.slice(0, keep));
+}
+
+function titleRaceSpoilers(
+  snapshot: LeagueSnapshot,
+  focusTeamId: TeamId,
+): Set<TeamId> {
+  return new Set(
+    [...snapshot.teams]
+      .filter((t) => t.id !== focusTeamId)
+      .sort(
+        (a, b) =>
+          strengthFromTeam(b) - strengthFromTeam(a) || b.points - a.points,
+      )
+      .slice(0, 3)
+      .map((t) => t.id),
+  );
 }
 
 export function buildPreset(
   id: Exclude<PresetId, "custom">,
   snapshot: LeagueSnapshot,
+  focusTeamId: TeamId,
 ): OutcomeMap {
   if (id === "optimistic") {
-    return setTornadoResults(snapshot, favoritesWin(snapshot), "all");
+    return setFocusResults(snapshot, focusTeamId, favoritesWin(snapshot), "all");
   }
   if (id === "realistic") {
-    return setTornadoResults(
+    return setFocusResults(
       snapshot,
+      focusTeamId,
       favoritesWin(snapshot),
-      realisticOpponents(snapshot),
+      realisticOpponents(snapshot, focusTeamId),
     );
   }
   if (id === "pessimistic") {
-    return setTornadoResults(snapshot, favoritesWin(snapshot), "weakest-only");
+    return setFocusResults(
+      snapshot,
+      focusTeamId,
+      favoritesWin(snapshot),
+      "weakest-only",
+    );
   }
 
-  // title_race
+  const spoilers = titleRaceSpoilers(snapshot, focusTeamId);
   const outcomes = emptyOutcomes(snapshot);
   for (const f of snapshot.remaining) {
-    const involvesTornado = f.homeId === FOCUS_TEAM || f.awayId === FOCUS_TEAM;
-    if (involvesTornado) {
-      outcomes[f.id] = f.homeId === FOCUS_TEAM ? "home" : "away";
+    const involvesFocus =
+      f.homeId === focusTeamId || f.awayId === focusTeamId;
+    if (involvesFocus) {
+      outcomes[f.id] = f.homeId === focusTeamId ? "home" : "away";
       continue;
     }
 
-    const spoilers = new Set<TeamId>(["krosno", "sokol", "stal"]);
-    if (f.homeId === "stal" && f.awayId === "siarka") {
-      outcomes[f.id] = "away";
-      continue;
-    }
-    if (f.homeId === "sokol" && f.awayId === "stal") {
-      outcomes[f.id] = "away";
-      continue;
-    }
-    if (f.homeId === "siarka" && f.awayId === "stal") {
-      outcomes[f.id] = "home";
-      continue;
-    }
-    if (f.homeId === "krosno" && f.awayId === "stal") {
-      outcomes[f.id] = "away";
-      continue;
-    }
+    // Top rivals drop points against non-spoilers.
     if (spoilers.has(f.homeId) && !spoilers.has(f.awayId)) {
-      if (f.homeId === "krosno" || f.homeId === "sokol") {
-        outcomes[f.id] = "away";
-        continue;
-      }
+      outcomes[f.id] = "away";
+      continue;
     }
     if (spoilers.has(f.awayId) && !spoilers.has(f.homeId)) {
-      if (f.awayId === "krosno" || f.awayId === "sokol") {
-        outcomes[f.id] = "home";
-        continue;
-      }
-    }
-    if (f.homeId === "sokol" && f.awayId === "krosno") {
       outcomes[f.id] = "home";
-      continue;
-    }
-    if (f.homeId === "krosno" && f.awayId === "sokol") {
-      outcomes[f.id] = "away";
       continue;
     }
 
@@ -364,35 +378,37 @@ export function buildPreset(
 
 export function outcomesComplete(
   outcomes: OutcomeMap,
-  snapshot: LeagueSnapshot = bundledSnapshot(),
+  snapshot: LeagueSnapshot,
 ): boolean {
   return snapshot.remaining.every(
     (f) => outcomes[f.id] === "home" || outcomes[f.id] === "away",
   );
 }
 
-export function countTornadoWins(
+export function countFocusWins(
   outcomes: OutcomeMap,
-  snapshot: LeagueSnapshot = bundledSnapshot(),
+  snapshot: LeagueSnapshot,
+  focusTeamId: TeamId,
 ): number {
   let wins = 0;
   for (const f of snapshot.remaining) {
-    if (f.homeId !== FOCUS_TEAM && f.awayId !== FOCUS_TEAM) continue;
+    if (f.homeId !== focusTeamId && f.awayId !== focusTeamId) continue;
     const o = outcomes[f.id];
     if (o === "unset") continue;
-    const tornadoWon =
-      (f.homeId === FOCUS_TEAM && o === "home") ||
-      (f.awayId === FOCUS_TEAM && o === "away");
-    if (tornadoWon) wins += 1;
+    const focusWon =
+      (f.homeId === focusTeamId && o === "home") ||
+      (f.awayId === focusTeamId && o === "away");
+    if (focusWon) wins += 1;
   }
   return wins;
 }
 
-/** @deprecated keep for scripts — use buildPreset */
-export const PRESETS = PRESET_META.map((meta) => ({
-  ...meta,
-  build: () => buildPreset(meta.id, bundledSnapshot()),
-}));
+/** @deprecated use countFocusWins */
+export function countTornadoWins(
+  outcomes: OutcomeMap,
+  snapshot: LeagueSnapshot = bundledSnapshot("u13m"),
+): number {
+  return countFocusWins(outcomes, snapshot, "tornado");
+}
 
-// silence unused Fixture import if tree-shaken differently
 export type { Fixture };

@@ -1,18 +1,28 @@
-# Tornado Rzeszów — symulacja U-13 M
+# Tornado Rzeszów — symulator ligowy
 
-Interaktywny **statyczny** symulator końcowego miejsca **TORNADO Rzeszów** w lidze **U-13 M** (Podkarpacki Związek Koszykówki, sezon 2026/2027).
+Interaktywny **statyczny** symulator końcowego miejsca drużyn **Tornado** w ligach
+**U-13 M** i **U-12 M** (Podkarpacki Związek Koszykówki, sezon 2026/2027).
+
+W nagłówku wybierasz drużynę:
+
+- Tornado Rzeszów (U-13 M)
+- Tornado Rzeszów (U-12 M)
+- Tornado Rzeszów II (U-12 M)
 
 Cała logika (tabela i scenariusze) działa w przeglądarce — po zbudowaniu nie potrzeba serwera Node.
 
 ## Co robi aplikacja
 
-- pokazuje aktualną tabelę (snapshot ze strony związku)
-- listuje pozostałe mecze Tornado i reszty ligi
+- pokazuje aktualną tabelę wybranej ligi (snapshot ze strony związku)
+- listuje pozostałe mecze wybranej drużyny i reszty ligi
 - pozwala ustawić scenariusze „co jeśli” i zobaczyć tabelę końcową
 
 Punktacja: zwycięstwo = 2 pkt, porażka = 1 pkt. Remisy punktowe: bezpośrednie starcia, potem bilans koszy.
 
-Źródło danych: [podkarpackikosz.com.pl — U-13 M](https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=207&tab=tables&seasonId=29&section=meskie)
+Źródła:
+
+- [U-13 M](https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=207&tab=tables&seasonId=29&section=meskie)
+- [U-12 M](https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=87&tab=tables&seasonId=29&section=meskie)
 
 ## Uruchomienie lokalne (dev)
 
@@ -47,15 +57,23 @@ Repo: [m-kas/tornado-symulator](https://github.com/m-kas/tornado-symulator)
 ## Odświeżanie wyników
 
 ### W przeglądarce
-Przycisk **Odśwież wyniki** pobiera aktualny terminarz U-13 M ze strony związku
-(przez publiczny reader `r.jina.ai`, bo `podkarpackikosz.com.pl` nie udostępnia CORS).
+Przycisk **Odśwież wyniki** pobiera aktualne terminarze lig U-13 M i U-12 M.
 
-### Codziennie w GitHub Actions
-Workflow `.github/workflows/refresh-snapshot.yml` raz dziennie (oraz ręcznie: Actions → Refresh league snapshot → Run workflow):
-1. pobiera terminarz,
-2. zapisuje `src/data/league-snapshot.json`,
+### Automatycznie w GitHub Actions
+Workflow `.github/workflows/refresh-snapshot.yml` uruchamia się **3× dziennie** (oraz ręcznie: Actions → Refresh league snapshot → Run workflow):
+
+| UTC | Europa/Warsaw (zima) | Europa/Warsaw (lato) |
+| --- | --- | --- |
+| 09:00 | ~10:00 | ~11:00 |
+| 14:00 | ~15:00 | ~16:00 |
+| 20:00 | ~21:00 | ~22:00 |
+
+1. pobiera terminarze obu lig,
+2. zapisuje `src/data/u13m-snapshot.json` i `src/data/u12m-snapshot.json`,
 3. commit + push na `main` (tylko gdy coś się zmieniło),
 4. deploy Pages odpala się automatycznie po pushu.
+
+W nagłówku widać datę i godzinę ostatniego snapshotu (`Stan na …`).
 
 Lokalnie:
 ```bash

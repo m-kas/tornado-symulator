@@ -4,26 +4,30 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  FOCUS_TEAM,
-  GAMES_PER_TEAM,
-  LEAGUE_NAME,
-  SEASON_NAME,
+  DEFAULT_FOCUS,
+  FOCUS_OPTIONS,
+  getFocusOption,
+  getLeague,
+  type FocusKey,
+  type LeagueKey,
   type MatchOutcome,
+  type TeamId,
   type TeamStanding,
 } from "@/lib/league-data";
 import { fetchLiveLeagueSnapshot } from "@/lib/fetch-league";
 import {
   bundledSnapshot,
+  focusRemaining,
+  formatSnapshotStamp,
   gamesLeftLabel,
   teamFromSnapshot,
-  tornadoRemaining,
   type LeagueSnapshot,
 } from "@/lib/league-state";
 import {
   PRESET_META,
   applyScenario,
   buildPreset,
-  countTornadoWins,
+  countFocusWins,
   emptyOutcomes,
   outcomesComplete,
   type OutcomeMap,
@@ -93,9 +97,11 @@ function OutcomeToggle({
 function StandingsTable({
   standings,
   title,
+  focusTeamId,
 }: {
   standings: Array<TeamStanding & { place?: number; diff?: number }>;
   title: string;
+  focusTeamId: TeamId;
 }) {
   const rows = standings.map((t, i) => {
     const place = t.place ?? i + 1;
@@ -112,15 +118,14 @@ function StandingsTable({
         <p className="text-xs text-stone-500">zwycięstwo = 2 pkt, porażka = 1 pkt</p>
       </div>
 
-      {/* Mobile: stacked rows without horizontal scroll */}
       <ul className="space-y-2 sm:hidden">
         {rows.map((t) => {
-          const isTornado = t.id === FOCUS_TEAM;
+          const isFocus = t.id === focusTeamId;
           return (
             <li
               key={t.id}
               className={`rounded-lg px-3 py-2.5 ${
-                isTornado
+                isFocus
                   ? "bg-emerald-100/80 font-semibold text-emerald-950 ring-1 ring-emerald-700/20"
                   : "bg-stone-50/90 text-stone-800"
               }`}
@@ -143,42 +148,53 @@ function StandingsTable({
         })}
       </ul>
 
-      {/* Desktop / tablet: classic table */}
       <div className="hidden overflow-x-auto sm:block">
-        <table className="w-full border-collapse text-sm">
+        <table className="w-full table-fixed border-collapse text-sm">
+          <colgroup>
+            <col className="w-10" />
+            <col />
+            <col className="w-12" />
+            <col className="w-14" />
+            <col className="w-14" />
+            <col className="w-14" />
+          </colgroup>
           <thead>
             <tr className="border-b border-stone-300 text-left text-xs uppercase tracking-wide text-stone-500">
               <th className="py-2 pr-2">M</th>
               <th className="py-2 pr-2">Drużyna</th>
-              <th className="py-2 px-1 text-right">Pkt</th>
-              <th className="py-2 px-1 text-right">Mecze</th>
-              <th className="py-2 px-1 text-right">Z–P</th>
-              <th className="py-2 px-1 text-right">+/−</th>
+              <th className="whitespace-nowrap py-2 px-1 text-right">Pkt</th>
+              <th className="whitespace-nowrap py-2 px-1 text-right">Mecze</th>
+              <th className="whitespace-nowrap py-2 px-1 text-right">Z–P</th>
+              <th className="whitespace-nowrap py-2 px-1 text-right">+/−</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((t) => {
-              const isTornado = t.id === FOCUS_TEAM;
+              const isFocus = t.id === focusTeamId;
               return (
                 <tr
                   key={t.id}
                   className={`border-b border-stone-200/80 ${
-                    isTornado
+                    isFocus
                       ? "bg-emerald-100/70 font-semibold text-emerald-950"
                       : "text-stone-800"
                   }`}
                 >
                   <td className="py-2.5 pr-2 tabular-nums">{t.place}</td>
-                  <td className="max-w-[14rem] truncate py-2.5 pr-2 lg:max-w-none">
-                    <span className="lg:hidden">{t.shortName}</span>
-                    <span className="hidden lg:inline">{t.name}</span>
+                  <td className="truncate py-2.5 pr-2" title={t.name}>
+                    <span className="xl:hidden">{t.shortName}</span>
+                    <span className="hidden xl:inline">{t.name}</span>
                   </td>
-                  <td className="py-2.5 px-1 text-right tabular-nums">{t.points}</td>
-                  <td className="py-2.5 px-1 text-right tabular-nums">{t.played}</td>
-                  <td className="py-2.5 px-1 text-right tabular-nums">
+                  <td className="whitespace-nowrap py-2.5 px-1 text-right tabular-nums">
+                    {t.points}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 px-1 text-right tabular-nums">
+                    {t.played}
+                  </td>
+                  <td className="whitespace-nowrap py-2.5 px-1 text-right tabular-nums">
                     {t.wins}–{t.losses}
                   </td>
-                  <td className="py-2.5 px-1 text-right tabular-nums">
+                  <td className="whitespace-nowrap py-2.5 px-1 text-right tabular-nums">
                     {t.diff > 0 ? `+${t.diff}` : t.diff}
                   </td>
                 </tr>
@@ -191,41 +207,124 @@ function StandingsTable({
   );
 }
 
-export function Simulator() {
-  const [snapshot, setSnapshot] = useState<LeagueSnapshot>(() => bundledSnapshot());
-  const [presetId, setPresetId] = useState<PresetId>("realistic");
-  const [outcomes, setOutcomes] = useState<OutcomeMap>(() =>
-    buildPreset("realistic", bundledSnapshot()),
+function TeamSwitcher({
+  value,
+  onChange,
+}: {
+  value: FocusKey;
+  onChange: (key: FocusKey) => void;
+}) {
+  return (
+    <div className="relative">
+      <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-100/80 sm:text-xs">
+        Drużyna
+      </label>
+
+      {/* Mobile: native select */}
+      <div className="sm:hidden">
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value as FocusKey)}
+          className="w-full cursor-pointer appearance-none rounded-lg border border-white/25 bg-white/15 px-3 py-2.5 pr-9 text-sm font-medium text-white outline-none backdrop-blur focus-visible:ring-2 focus-visible:ring-white/40"
+        >
+          {FOCUS_OPTIONS.map((opt) => (
+            <option key={opt.key} value={opt.key} className="text-stone-900">
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Desktop: radio pills */}
+      <div
+        role="radiogroup"
+        aria-label="Wybór drużyny"
+        className="hidden flex-wrap gap-2 sm:flex"
+      >
+        {FOCUS_OPTIONS.map((opt) => {
+          const selected = value === opt.key;
+          return (
+            <label
+              key={opt.key}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${
+                selected
+                  ? "border-white bg-white text-emerald-900"
+                  : "border-white/25 bg-white/10 text-emerald-50 hover:bg-white/15"
+              }`}
+            >
+              <input
+                type="radio"
+                name="focus-team"
+                value={opt.key}
+                checked={selected}
+                onChange={() => onChange(opt.key)}
+                className="sr-only"
+              />
+              {opt.label}
+            </label>
+          );
+        })}
+      </div>
+    </div>
   );
+}
+
+type SnapshotStore = Record<LeagueKey, LeagueSnapshot>;
+
+function initialSnapshots(): SnapshotStore {
+  return {
+    u13m: bundledSnapshot("u13m"),
+    u12m: bundledSnapshot("u12m"),
+  };
+}
+
+export function Simulator() {
+  const [focusKey, setFocusKey] = useState<FocusKey>(DEFAULT_FOCUS);
+  const [snapshots, setSnapshots] = useState<SnapshotStore>(initialSnapshots);
+  const [presetId, setPresetId] = useState<PresetId>("realistic");
+  const [outcomes, setOutcomes] = useState<OutcomeMap>(() => {
+    const focus = getFocusOption(DEFAULT_FOCUS);
+    const snap = bundledSnapshot(focus.leagueKey);
+    return buildPreset("realistic", snap, focus.focusTeamId);
+  });
   const [showAllFixtures, setShowAllFixtures] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
 
-  const tornado = snapshot.teams.find((t) => t.id === FOCUS_TEAM)!;
-  const tornadoLeft = tornadoRemaining(snapshot);
-  const leftCount = gamesLeftLabel(snapshot);
+  const focus = getFocusOption(focusKey);
+  const league = getLeague(focus.leagueKey);
+  const snapshot = snapshots[focus.leagueKey];
+  const focusTeam = snapshot.teams.find((t) => t.id === focus.focusTeamId)!;
+  const focusLeft = focusRemaining(snapshot, focus.focusTeamId);
+  const leftCount = gamesLeftLabel(snapshot, focus.focusTeamId);
 
-  function applySnapshot(next: LeagueSnapshot, preset: Exclude<PresetId, "custom"> = "realistic") {
-    setSnapshot(next);
-    setPresetId(preset);
-    setOutcomes(buildPreset(preset, next));
+  function handleFocusChange(nextKey: FocusKey) {
+    if (nextKey === focusKey) return;
+    const nextFocus = getFocusOption(nextKey);
+    const snap = snapshots[nextFocus.leagueKey];
+    setFocusKey(nextKey);
+    setPresetId("realistic");
+    setOutcomes(buildPreset("realistic", snap, nextFocus.focusTeamId));
+    setShowAllFixtures(false);
+    setRefreshError(null);
+    setRefreshNote(null);
   }
 
   const scenario = useMemo(() => {
     if (!outcomesComplete(outcomes, snapshot)) return null;
     try {
-      return applyScenario(outcomes, snapshot);
+      return applyScenario(outcomes, snapshot, focus.focusTeamId);
     } catch {
       return null;
     }
-  }, [outcomes, snapshot]);
+  }, [outcomes, snapshot, focus.focusTeamId]);
 
-  const tornadoWinsLeft = countTornadoWins(outcomes, snapshot);
+  const focusWinsLeft = countFocusWins(outcomes, snapshot, focus.focusTeamId);
 
   function loadPreset(id: Exclude<PresetId, "custom">) {
     setPresetId(id);
-    setOutcomes(buildPreset(id, snapshot));
+    setOutcomes(buildPreset(id, snapshot, focus.focusTeamId));
   }
 
   function setOutcome(fixtureId: string, value: MatchOutcome) {
@@ -238,15 +337,22 @@ export function Simulator() {
     setRefreshError(null);
     setRefreshNote(null);
     try {
-      const live = await fetchLiveLeagueSnapshot();
-      const playedDelta = live.played.length - snapshot.played.length;
-      applySnapshot(live, "realistic");
+      const [liveU13, liveU12] = await Promise.all([
+        fetchLiveLeagueSnapshot("u13m"),
+        fetchLiveLeagueSnapshot("u12m"),
+      ]);
+      const prevU13 = snapshots.u13m.played.length;
+      const prevU12 = snapshots.u12m.played.length;
+      const nextStore: SnapshotStore = { u13m: liveU13, u12m: liveU12 };
+      setSnapshots(nextStore);
+      setPresetId("realistic");
+      setOutcomes(
+        buildPreset("realistic", nextStore[focus.leagueKey], focus.focusTeamId),
+      );
+      const d13 = liveU13.played.length - prevU13;
+      const d12 = liveU12.played.length - prevU12;
       setRefreshNote(
-        playedDelta > 0
-          ? `Pobrano aktualne wyniki (+${playedDelta} nowych meczów). Rozegrane: ${live.played.length}, pozostałe: ${live.remaining.length}.`
-          : playedDelta < 0
-            ? `Zaktualizowano dane (parser znalazł ${live.played.length} rozegranych / ${live.remaining.length} pozostałych).`
-            : `Odświeżono — bez nowych wyników. Rozegrane: ${live.played.length}, pozostałe: ${live.remaining.length}.`,
+        `Odświeżono U-13 M (${liveU13.played.length} rozegranych${d13 ? `, ${d13 > 0 ? "+" : ""}${d13}` : ""}) i U-12 M (${liveU12.played.length} rozegranych${d12 ? `, ${d12 > 0 ? "+" : ""}${d12}` : ""}).`,
       );
     } catch (err) {
       setRefreshError(
@@ -259,7 +365,8 @@ export function Simulator() {
     }
   }
 
-  const fixturesToShow = showAllFixtures ? snapshot.remaining : tornadoLeft;
+  const fixturesToShow = showAllFixtures ? snapshot.remaining : focusLeft;
+  const scheduleUrl = `https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=${league.leagueId}&tab=schedule&seasonId=${league.seasonId}&section=meskie`;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-3 pb-16 pt-4 sm:gap-10 sm:px-6 sm:pt-6 lg:px-8">
@@ -274,23 +381,28 @@ export function Simulator() {
           }}
         />
         <p className="relative text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-100/80 sm:text-xs sm:tracking-[0.22em]">
-          {LEAGUE_NAME} · {SEASON_NAME}
+          {league.leagueName} · {league.seasonName}
           <span className="hidden sm:inline"> · Podkarpacki Związek Koszykówki</span>
         </p>
         <h1 className="font-display relative mt-3 max-w-3xl text-[2.35rem] leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
-          TORNADO Rzeszów
+          {focus.brandTitle}
         </h1>
         <p className="relative mt-3 max-w-2xl text-sm text-emerald-50/90 sm:mt-4 sm:text-lg">
           Symulacja końcowego miejsca w tabeli na podstawie aktualnej klasyfikacji
           i pozostałych meczów rundy zasadniczej.
         </p>
+
+        <div className="relative mt-5 sm:mt-6">
+          <TeamSwitcher value={focusKey} onChange={handleFocusChange} />
+        </div>
+
         <div className="relative mt-5 flex flex-wrap items-center gap-2 sm:mt-6">
           <Badge className="max-w-full truncate bg-white/15 text-white hover:bg-white/20">
-            Stan na {snapshot.asOf}
+            Stan na {formatSnapshotStamp(snapshot)}
             {snapshot.source === "live" ? " · na żywo" : " · snapshot"}
           </Badge>
           <Badge className="bg-white/15 text-white hover:bg-white/20">
-            {tornado.points} pkt · {tornado.wins}–{tornado.losses}
+            {focusTeam.points} pkt · {focusTeam.wins}–{focusTeam.losses}
           </Badge>
           <Badge className="bg-orange-400 text-stone-900 hover:bg-orange-400">
             {leftCount} mecze do końca
@@ -299,7 +411,7 @@ export function Simulator() {
             type="button"
             size="sm"
             disabled={refreshing}
-            className="w-full bg-white text-emerald-900 hover:bg-emerald-50 sm:w-auto"
+            className="w-full cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 sm:w-auto"
             onClick={() => void handleRefresh()}
           >
             {refreshing ? "Pobieranie…" : "Odśwież wyniki"}
@@ -319,22 +431,26 @@ export function Simulator() {
 
       <section className="grid gap-4 sm:gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="rounded-xl border border-stone-200 bg-white/80 p-4 shadow-sm backdrop-blur sm:p-6">
-          <StandingsTable standings={snapshot.teams} title="Aktualna tabela" />
+          <StandingsTable
+            standings={snapshot.teams}
+            title="Aktualna tabela"
+            focusTeamId={focus.focusTeamId}
+          />
         </div>
 
         <div className="rounded-xl border border-stone-200 bg-white/80 p-4 shadow-sm backdrop-blur sm:p-6">
           <h3 className="font-display text-xl tracking-tight text-stone-900">
-            Co zostało Tornado
+            Co zostało — {focusTeam.shortName}
           </h3>
           <p className="mt-1 text-sm text-stone-600">
-            Do limitu {GAMES_PER_TEAM} meczów brakuje {leftCount} spotkań.
-            Obecnie {tornado.points} pkt.
+            Do limitu {league.gamesPerTeam} meczów brakuje {leftCount} spotkań.
+            Obecnie {focusTeam.points} pkt.
           </p>
           <ul className="mt-5 space-y-3">
-            {tornadoLeft.map((f) => {
+            {focusLeft.map((f) => {
               const home = teamFromSnapshot(snapshot, f.homeId);
               const away = teamFromSnapshot(snapshot, f.awayId);
-              const isHome = f.homeId === FOCUS_TEAM;
+              const isHome = f.homeId === focus.focusTeamId;
               const opponent = isHome ? away : home;
               return (
                 <li
@@ -350,7 +466,7 @@ export function Simulator() {
                 </li>
               );
             })}
-            {tornadoLeft.length === 0 && (
+            {focusLeft.length === 0 && (
               <li className="text-sm text-stone-600">Brak pozostałych meczów.</li>
             )}
           </ul>
@@ -400,9 +516,9 @@ export function Simulator() {
         <p className="mt-3 text-sm text-stone-600">
           {PRESET_META.find((p) => p.id === presetId)?.description ??
             "Własne ustawienie wyników."}{" "}
-          Wygrane Tornado w pozostałych meczach:{" "}
+          Wygrane {focusTeam.shortName} w pozostałych meczach:{" "}
           <strong>
-            {tornadoWinsLeft}/{tornadoLeft.length}
+            {focusWinsLeft}/{focusLeft.length}
           </strong>
           .
         </p>
@@ -412,7 +528,7 @@ export function Simulator() {
             <h3 className="text-sm font-semibold uppercase tracking-wide text-stone-500">
               {showAllFixtures
                 ? "Wszystkie pozostałe mecze"
-                : "Mecze Tornado"}
+                : `Mecze — ${focusTeam.shortName}`}
             </h3>
             <Button
               type="button"
@@ -422,7 +538,7 @@ export function Simulator() {
               onClick={() => setShowAllFixtures((v) => !v)}
             >
               {showAllFixtures
-                ? "Pokaż tylko Tornado"
+                ? `Pokaż tylko ${focusTeam.shortName}`
                 : `Pokaż wszystkie ${snapshot.remaining.length}`}
             </Button>
           </div>
@@ -449,7 +565,8 @@ export function Simulator() {
                     homeName={home.shortName}
                     awayName={away.shortName}
                     highlight={
-                      f.homeId === FOCUS_TEAM || f.awayId === FOCUS_TEAM
+                      f.homeId === focus.focusTeamId ||
+                      f.awayId === focus.focusTeamId
                     }
                     onChange={(v) => setOutcome(f.id, v)}
                   />
@@ -474,25 +591,26 @@ export function Simulator() {
                   Wynik scenariusza
                 </p>
                 <p className="font-display mt-1 text-2xl tracking-tight text-stone-900 sm:text-3xl">
-                  Tornado kończy na{" "}
+                  {focusTeam.shortName} kończy na{" "}
                   <span className="text-emerald-800">
-                    {placeLabel(scenario.tornadoPlace)}
+                    {placeLabel(scenario.focusPlace)}
                   </span>
                 </p>
                 <p className="mt-1 text-sm text-stone-600">
-                  Bilans sezonu: {scenario.tornadoPoints} pkt ·{" "}
-                  {scenario.tornadoWins}–{scenario.tornadoLosses}
+                  Bilans sezonu: {scenario.focusPoints} pkt ·{" "}
+                  {scenario.focusWins}–{scenario.focusLosses}
                 </p>
               </div>
               <span
-                className={`inline-flex h-12 min-w-12 shrink-0 items-center justify-center rounded-full px-3 text-xl font-bold sm:h-14 sm:min-w-14 sm:px-4 sm:text-2xl ${placeTone(scenario.tornadoPlace)}`}
+                className={`inline-flex h-12 min-w-12 shrink-0 items-center justify-center rounded-full px-3 text-xl font-bold sm:h-14 sm:min-w-14 sm:px-4 sm:text-2xl ${placeTone(scenario.focusPlace)}`}
               >
-                {scenario.tornadoPlace}
+                {scenario.focusPlace}
               </span>
             </div>
             <StandingsTable
               standings={scenario.standings}
               title="Tabela na koniec sezonu"
+              focusTeamId={focus.focusTeamId}
             />
           </>
         )}
@@ -505,13 +623,13 @@ export function Simulator() {
         <ul className="mt-4 space-y-3 text-sm leading-relaxed text-stone-700">
           <li>
             Przycisk <strong>Odśwież wyniki</strong> pobiera aktualny terminarz
-            z oficjalnej strony ligi.
+            dla lig U-13 M i U-12 M.
           </li>
           <li>
             Źródło:{" "}
             <a
               className="cursor-pointer font-medium text-emerald-800 underline-offset-2 hover:underline"
-              href="https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=207&tab=schedule&seasonId=29&section=meskie"
+              href={scheduleUrl}
               target="_blank"
               rel="noreferrer"
             >

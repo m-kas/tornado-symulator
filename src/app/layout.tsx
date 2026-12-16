@@ -15,9 +15,9 @@ const sans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Tornado Rzeszów — symulacja U-13 M",
+  title: "Tornado Rzeszów — symulator ligowy",
   description:
-    "Scenariusze końcowego miejsca Tornado Rzeszów w lidze U-13 M (sezon 2026/2027).",
+    "Scenariusze końcowego miejsca Tornado Rzeszów i Tornado Rzeszów II w ligach U-13 M oraz U-12 M (sezon 2026/2027).",
 };
 
 export const viewport: Viewport = {

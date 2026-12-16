@@ -1,7 +1,8 @@
 import {
-  LEAGUE_ID,
-  SEASON_ID,
+  getLeague,
   type Fixture,
+  type LeagueDef,
+  type LeagueKey,
   type PlayedMatch,
   type TeamId,
 } from "./league-data";
@@ -11,57 +12,16 @@ import {
   type LeagueSnapshot,
 } from "./league-state";
 
-const SCHEDULE_URL = `https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=${LEAGUE_ID}&tab=schedule&seasonId=${SEASON_ID}`;
-
 /** Browser-readable proxy — official site blocks cross-origin fetches. */
 const READER = "https://r.jina.ai/";
 
-const NAME_TO_ID: Array<{ id: TeamId; patterns: RegExp[] }> = [
-  {
-    id: "tornado",
-    patterns: [/^TORNADO\s+Rzesz[oó]w$/i, /^Tornado$/i],
-  },
-  {
-    id: "sokol",
-    patterns: [
-      /^PGE\s+Akademia\s+Koszyk[oó]wki\s+Sok[oó][łl]\s+[ŁL]a[nń]cut$/i,
-      /^Sok[oó][łl]\s+[ŁL]a[nń]cut$/i,
-      /^Sok[oó][łl]$/i,
-    ],
-  },
-  {
-    id: "krosno",
-    patterns: [
-      /^Akademia\s+Koszyk[oó]wki\s+Junior\s+Basket\s+MOSiR\s+Krosno$/i,
-      /^Junior\s+Basket\s+MOSiR\s+Krosno$/i,
-      /^Krosno$/i,
-    ],
-  },
-  {
-    id: "siarka",
-    patterns: [/^MKKS\s+Siarka\s+Tarnobrzeg$/i, /^Siarka$/i],
-  },
-  {
-    id: "stal",
-    patterns: [/^ZKS\s+Stal\s+Stalowa\s+Wola$/i, /^Stal\s+SW$/i, /^Stal$/i],
-  },
-  {
-    id: "basket",
-    patterns: [/^UKS\s+BASKET\s+15\s+Przemy[sś]l$/i, /^Basket\s+15$/i],
-  },
-  {
-    id: "wilki",
-    patterns: [/^Wilki\s+Rzesz[oó]w$/i, /^Wilki$/i],
-  },
-  {
-    id: "dziki",
-    patterns: [/^DZIKI\s+MIELEC$/i, /^Dziki$/i],
-  },
-];
+function scheduleUrl(league: LeagueDef): string {
+  return `https://podkarpackikosz.com.pl/centrum-meczow/liga?leagueId=${league.leagueId}&tab=schedule&seasonId=${league.seasonId}`;
+}
 
-function resolveTeam(name: string): TeamId | null {
+function resolveTeam(league: LeagueDef, name: string): TeamId | null {
   const cleaned = name.replace(/\s+/g, " ").trim();
-  for (const entry of NAME_TO_ID) {
+  for (const entry of league.teams) {
     if (entry.patterns.some((p) => p.test(cleaned))) return entry.id;
   }
   return null;
@@ -81,11 +41,12 @@ interface ParsedGame {
  * [26.09.2026**10.00**![...](...)ZKS Stal...**100**![...](...)TORNADO...**72**](url)
  * or unfinished: **–** / **—**
  */
-function parseScheduleMarkdown(md: string): ParsedGame[] {
+function parseScheduleMarkdown(md: string, league: LeagueDef): ParsedGame[] {
   const games: ParsedGame[] = [];
   let round = 0;
 
-  const roundRe = /^###\s+Kolejka\s+([IVXLC]+|\d+)/i;
+  // U-13 uses "Kolejka", U-12 also uses early "Turniej" blocks.
+  const roundRe = /^###\s+(?:Kolejka|Turniej)\s+([IVXLC]+|\d+)/i;
   const dateRe = /^\[(\d{2}\.\d{2}\.\d{4})\*\*\d{1,2}\.\d{2}\*\*/;
 
   for (const rawLine of md.split("\n")) {
@@ -101,18 +62,14 @@ function parseScheduleMarkdown(md: string): ParsedGame[] {
     if (!dateMatch) continue;
 
     const date = dateMatch[1];
-    // Remove outer link wrapper and images before splitting scores
     const withoutImages = line.replace(/!\[[^\]]*\]\([^)]*\)/g, "");
-    // [DATE**TIME**Home**score**Away**score**](url)  OR without scores as –
     const inner = withoutImages.replace(/^\[/, "").replace(/\]\([^)]*\)\s*$/, "");
-    // Drop leading DATE**TIME**
     const body = inner.replace(/^\d{2}\.\d{2}\.\d{4}\*\*\d{1,2}\.\d{2}\*\*/, "");
 
     const parts = body
       .split(/\*\*/)
       .map((p) => p.trim())
       .filter(Boolean);
-    // Expected: HomeName, homeScore, AwayName, awayScore
     if (parts.length < 4) continue;
 
     const homeName = parts[0];
@@ -120,20 +77,17 @@ function parseScheduleMarkdown(md: string): ParsedGame[] {
     const awayName = parts[2];
     const awayScoreRaw = parts[3];
 
-    const homeId = resolveTeam(homeName);
-    const awayId = resolveTeam(awayName);
+    const homeId = resolveTeam(league, homeName);
+    const awayId = resolveTeam(league, awayName);
     if (!homeId || !awayId) continue;
-
-    const homeScore = parseScore(homeScoreRaw);
-    const awayScore = parseScore(awayScoreRaw);
 
     games.push({
       round,
       date,
       homeId,
       awayId,
-      homeScore,
-      awayScore,
+      homeScore: parseScore(homeScoreRaw),
+      awayScore: parseScore(awayScoreRaw),
     });
   }
 
@@ -188,13 +142,17 @@ async function fetchMarkdown(url: string): Promise<string> {
   return res.text();
 }
 
-export async function fetchLiveLeagueSnapshot(): Promise<LeagueSnapshot> {
-  const md = await fetchMarkdown(SCHEDULE_URL);
-  const games = parseScheduleMarkdown(md);
+export async function fetchLiveLeagueSnapshot(
+  leagueKey: LeagueKey,
+): Promise<LeagueSnapshot> {
+  const league = getLeague(leagueKey);
+  const md = await fetchMarkdown(scheduleUrl(league));
+  const games = parseScheduleMarkdown(md, league);
 
-  if (games.length < 20) {
+  const minGames = Math.max(10, Math.floor(league.teams.length * 1.5));
+  if (games.length < minGames) {
     throw new Error(
-      `Parser znalazł za mało meczów (${games.length}). Spróbuj ponownie za chwilę.`,
+      `Parser znalazł za mało meczów w ${league.leagueName} (${games.length}). Spróbuj ponownie za chwilę.`,
     );
   }
 
@@ -220,7 +178,6 @@ export async function fetchLiveLeagueSnapshot(): Promise<LeagueSnapshot> {
     }
   }
 
-  // Keep chronological order for remaining
   remaining.sort((a, b) => {
     const [ad, am, ay] = a.date.split(".").map(Number);
     const [bd, bm, by] = b.date.split(".").map(Number);
@@ -230,13 +187,23 @@ export async function fetchLiveLeagueSnapshot(): Promise<LeagueSnapshot> {
     );
   });
 
-  const teams = buildTeamsFromPlayed(played);
-
   return {
     asOf: formatTodayPl(),
+    updatedAt: new Date().toISOString(),
     source: "live",
-    teams,
+    leagueKey,
+    teams: buildTeamsFromPlayed(played, league),
     remaining,
     played,
   };
+}
+
+export async function fetchAllLeagueSnapshots(): Promise<
+  Record<LeagueKey, LeagueSnapshot>
+> {
+  const [u13m, u12m] = await Promise.all([
+    fetchLiveLeagueSnapshot("u13m"),
+    fetchLiveLeagueSnapshot("u12m"),
+  ]);
+  return { u13m, u12m };
 }

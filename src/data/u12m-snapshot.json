@@ -1,0 +1,496 @@
+{
+  "asOf": "16.12.2026",
+  "updatedAt": "2026-12-16T18:48:33.706Z",
+  "leagueId": 87,
+  "seasonId": 29,
+  "teams": [
+    {
+      "id": "wilki",
+      "name": "Wilki Rzeszów",
+      "shortName": "Wilki",
+      "points": 8,
+      "played": 4,
+      "wins": 4,
+      "losses": 0,
+      "scored": 310,
+      "conceded": 128
+    },
+    {
+      "id": "tornado",
+      "name": "TORNADO Rzeszów",
+      "shortName": "Tornado",
+      "points": 8,
+      "played": 5,
+      "wins": 3,
+      "losses": 2,
+      "scored": 296,
+      "conceded": 218
+    },
+    {
+      "id": "sokol",
+      "name": "PGE Akademia Koszykówki Sokół Łańcut",
+      "shortName": "Sokół Łańcut",
+      "points": 7,
+      "played": 4,
+      "wins": 3,
+      "losses": 1,
+      "scored": 210,
+      "conceded": 168
+    },
+    {
+      "id": "ropczyce",
+      "name": "Stowarzyszenie Basket School Ropczyce",
+      "shortName": "Ropczyce",
+      "points": 7,
+      "played": 4,
+      "wins": 3,
+      "losses": 1,
+      "scored": 218,
+      "conceded": 191
+    },
+    {
+      "id": "basket-i",
+      "name": "UKS BASKET 15 Przemyśl I",
+      "shortName": "Basket 15 I",
+      "points": 6,
+      "played": 3,
+      "wins": 3,
+      "losses": 0,
+      "scored": 189,
+      "conceded": 68
+    },
+    {
+      "id": "siarka",
+      "name": "Młodzieżowy Koszykarski Klub Sportowy Siarka Tarnobrzeg",
+      "shortName": "Siarka",
+      "points": 6,
+      "played": 4,
+      "wins": 2,
+      "losses": 2,
+      "scored": 167,
+      "conceded": 139
+    },
+    {
+      "id": "tornado-ii",
+      "name": "TORNADO Rzeszów II",
+      "shortName": "Tornado II",
+      "points": 6,
+      "played": 5,
+      "wins": 1,
+      "losses": 4,
+      "scored": 156,
+      "conceded": 271
+    },
+    {
+      "id": "wilki-ii",
+      "name": "Wilki Rzeszów II",
+      "shortName": "Wilki II",
+      "points": 6,
+      "played": 4,
+      "wins": 2,
+      "losses": 2,
+      "scored": 209,
+      "conceded": 149
+    },
+    {
+      "id": "krosno",
+      "name": "Akademia Koszykówki Junior Basket MOSiR Krosno",
+      "shortName": "Krosno",
+      "points": 5,
+      "played": 4,
+      "wins": 1,
+      "losses": 3,
+      "scored": 115,
+      "conceded": 258
+    },
+    {
+      "id": "spz",
+      "name": "SPZ WJM RZESZÓW",
+      "shortName": "SPZ WJM",
+      "points": 4,
+      "played": 4,
+      "wins": 0,
+      "losses": 4,
+      "scored": 106,
+      "conceded": 219
+    },
+    {
+      "id": "basket-ii",
+      "name": "UKS BASKET 15 Przemyśl II",
+      "shortName": "Basket 15 II",
+      "points": 3,
+      "played": 3,
+      "wins": 0,
+      "losses": 3,
+      "scored": 54,
+      "conceded": 221
+    }
+  ],
+  "remaining": [
+    {
+      "id": "r2-wilki-wilki-ii",
+      "round": 2,
+      "date": "17.12.2026",
+      "homeId": "wilki",
+      "awayId": "wilki-ii"
+    },
+    {
+      "id": "r7-wilki-ii-siarka",
+      "round": 7,
+      "date": "17.01.2027",
+      "homeId": "wilki-ii",
+      "awayId": "siarka"
+    },
+    {
+      "id": "r7-siarka-wilki",
+      "round": 7,
+      "date": "17.01.2027",
+      "homeId": "siarka",
+      "awayId": "wilki"
+    },
+    {
+      "id": "r8-basket-ii-krosno",
+      "round": 8,
+      "date": "17.01.2027",
+      "homeId": "basket-ii",
+      "awayId": "krosno"
+    },
+    {
+      "id": "r8-basket-i-ropczyce",
+      "round": 8,
+      "date": "17.01.2027",
+      "homeId": "basket-i",
+      "awayId": "ropczyce"
+    },
+    {
+      "id": "r8-krosno-basket-i",
+      "round": 8,
+      "date": "17.01.2027",
+      "homeId": "krosno",
+      "awayId": "basket-i"
+    },
+    {
+      "id": "r8-ropczyce-basket-ii",
+      "round": 8,
+      "date": "17.01.2027",
+      "homeId": "ropczyce",
+      "awayId": "basket-ii"
+    },
+    {
+      "id": "r9-sokol-tornado",
+      "round": 9,
+      "date": "17.01.2027",
+      "homeId": "sokol",
+      "awayId": "tornado"
+    },
+    {
+      "id": "r9-spz-tornado-ii",
+      "round": 9,
+      "date": "17.01.2027",
+      "homeId": "spz",
+      "awayId": "tornado-ii"
+    },
+    {
+      "id": "r9-tornado-spz",
+      "round": 9,
+      "date": "17.01.2027",
+      "homeId": "tornado",
+      "awayId": "spz"
+    },
+    {
+      "id": "r9-tornado-ii-sokol",
+      "round": 9,
+      "date": "17.01.2027",
+      "homeId": "tornado-ii",
+      "awayId": "sokol"
+    },
+    {
+      "id": "r3-basket-i-basket-ii",
+      "round": 3,
+      "date": "07.02.2027",
+      "homeId": "basket-i",
+      "awayId": "basket-ii"
+    },
+    {
+      "id": "r10-ropczyce-siarka",
+      "round": 10,
+      "date": "14.02.2027",
+      "homeId": "ropczyce",
+      "awayId": "siarka"
+    },
+    {
+      "id": "r10-siarka-krosno",
+      "round": 10,
+      "date": "14.02.2027",
+      "homeId": "siarka",
+      "awayId": "krosno"
+    },
+    {
+      "id": "r11-basket-i-sokol",
+      "round": 11,
+      "date": "14.02.2027",
+      "homeId": "basket-i",
+      "awayId": "sokol"
+    },
+    {
+      "id": "r11-basket-ii-spz",
+      "round": 11,
+      "date": "14.02.2027",
+      "homeId": "basket-ii",
+      "awayId": "spz"
+    },
+    {
+      "id": "r11-sokol-basket-ii",
+      "round": 11,
+      "date": "14.02.2027",
+      "homeId": "sokol",
+      "awayId": "basket-ii"
+    },
+    {
+      "id": "r11-spz-basket-i",
+      "round": 11,
+      "date": "14.02.2027",
+      "homeId": "spz",
+      "awayId": "basket-i"
+    },
+    {
+      "id": "r12-wilki-ii-tornado",
+      "round": 12,
+      "date": "14.02.2027",
+      "homeId": "wilki-ii",
+      "awayId": "tornado"
+    },
+    {
+      "id": "r12-wilki-tornado-ii",
+      "round": 12,
+      "date": "14.02.2027",
+      "homeId": "wilki",
+      "awayId": "tornado-ii"
+    },
+    {
+      "id": "r12-tornado-wilki",
+      "round": 12,
+      "date": "14.02.2027",
+      "homeId": "tornado",
+      "awayId": "wilki"
+    },
+    {
+      "id": "r12-tornado-ii-wilki-ii",
+      "round": 12,
+      "date": "14.02.2027",
+      "homeId": "tornado-ii",
+      "awayId": "wilki-ii"
+    },
+    {
+      "id": "r4-ropczyce-krosno",
+      "round": 4,
+      "date": "21.02.2027",
+      "homeId": "ropczyce",
+      "awayId": "krosno"
+    },
+    {
+      "id": "r13-tornado-siarka",
+      "round": 13,
+      "date": "14.03.2027",
+      "homeId": "tornado",
+      "awayId": "siarka"
+    },
+    {
+      "id": "r13-siarka-tornado-ii",
+      "round": 13,
+      "date": "14.03.2027",
+      "homeId": "siarka",
+      "awayId": "tornado-ii"
+    },
+    {
+      "id": "r14-spz-krosno",
+      "round": 14,
+      "date": "14.03.2027",
+      "homeId": "spz",
+      "awayId": "krosno"
+    },
+    {
+      "id": "r14-sokol-ropczyce",
+      "round": 14,
+      "date": "14.03.2027",
+      "homeId": "sokol",
+      "awayId": "ropczyce"
+    },
+    {
+      "id": "r14-krosno-sokol",
+      "round": 14,
+      "date": "14.03.2027",
+      "homeId": "krosno",
+      "awayId": "sokol"
+    },
+    {
+      "id": "r14-ropczyce-spz",
+      "round": 14,
+      "date": "14.03.2027",
+      "homeId": "ropczyce",
+      "awayId": "spz"
+    },
+    {
+      "id": "r15-basket-i-wilki-ii",
+      "round": 15,
+      "date": "14.03.2027",
+      "homeId": "basket-i",
+      "awayId": "wilki-ii"
+    },
+    {
+      "id": "r15-basket-ii-wilki",
+      "round": 15,
+      "date": "14.03.2027",
+      "homeId": "basket-ii",
+      "awayId": "wilki"
+    },
+    {
+      "id": "r15-wilki-ii-basket-ii",
+      "round": 15,
+      "date": "14.03.2027",
+      "homeId": "wilki-ii",
+      "awayId": "basket-ii"
+    },
+    {
+      "id": "r15-wilki-basket-i",
+      "round": 15,
+      "date": "14.03.2027",
+      "homeId": "wilki",
+      "awayId": "basket-i"
+    }
+  ],
+  "played": [
+    {
+      "homeId": "siarka",
+      "awayId": "basket-i",
+      "homeScore": 20,
+      "awayScore": 34
+    },
+    {
+      "homeId": "basket-ii",
+      "awayId": "siarka",
+      "homeScore": 13,
+      "awayScore": 57
+    },
+    {
+      "homeId": "spz",
+      "awayId": "wilki",
+      "homeScore": 23,
+      "awayScore": 54
+    },
+    {
+      "homeId": "sokol",
+      "awayId": "wilki-ii",
+      "homeScore": 49,
+      "awayScore": 32
+    },
+    {
+      "homeId": "wilki",
+      "awayId": "sokol",
+      "homeScore": 65,
+      "awayScore": 39
+    },
+    {
+      "homeId": "wilki-ii",
+      "awayId": "spz",
+      "homeScore": 57,
+      "awayScore": 24
+    },
+    {
+      "homeId": "krosno",
+      "awayId": "tornado",
+      "homeScore": 31,
+      "awayScore": 53
+    },
+    {
+      "homeId": "ropczyce",
+      "awayId": "tornado-ii",
+      "homeScore": 80,
+      "awayScore": 11
+    },
+    {
+      "homeId": "tornado",
+      "awayId": "ropczyce",
+      "homeScore": 37,
+      "awayScore": 41
+    },
+    {
+      "homeId": "tornado-ii",
+      "awayId": "krosno",
+      "homeScore": 37,
+      "awayScore": 39
+    },
+    {
+      "homeId": "tornado",
+      "awayId": "tornado-ii",
+      "homeScore": 79,
+      "awayScore": 23
+    },
+    {
+      "homeId": "sokol",
+      "awayId": "siarka",
+      "homeScore": 55,
+      "awayScore": 49
+    },
+    {
+      "homeId": "siarka",
+      "awayId": "spz",
+      "homeScore": 41,
+      "awayScore": 37
+    },
+    {
+      "homeId": "krosno",
+      "awayId": "wilki-ii",
+      "homeScore": 22,
+      "awayScore": 78
+    },
+    {
+      "homeId": "wilki-ii",
+      "awayId": "ropczyce",
+      "homeScore": 42,
+      "awayScore": 54
+    },
+    {
+      "homeId": "wilki",
+      "awayId": "krosno",
+      "homeScore": 90,
+      "awayScore": 23
+    },
+    {
+      "homeId": "ropczyce",
+      "awayId": "wilki",
+      "homeScore": 43,
+      "awayScore": 101
+    },
+    {
+      "homeId": "tornado-ii",
+      "awayId": "basket-i",
+      "homeScore": 19,
+      "awayScore": 53
+    },
+    {
+      "homeId": "basket-i",
+      "awayId": "tornado",
+      "homeScore": 102,
+      "awayScore": 29
+    },
+    {
+      "homeId": "basket-ii",
+      "awayId": "tornado-ii",
+      "homeScore": 20,
+      "awayScore": 66
+    },
+    {
+      "homeId": "tornado",
+      "awayId": "basket-ii",
+      "homeScore": 98,
+      "awayScore": 21
+    },
+    {
+      "homeId": "sokol",
+      "awayId": "spz",
+      "homeScore": 67,
+      "awayScore": 22
+    }
+  ]
+}

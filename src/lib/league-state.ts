@@ -1,8 +1,13 @@
-import snapshotJson from "@/data/league-snapshot.json";
+import u12SnapshotJson from "@/data/u12m-snapshot.json";
+import u13SnapshotJson from "@/data/u13m-snapshot.json";
 import {
-  FOCUS_TEAM,
-  GAMES_PER_TEAM,
+  DEFAULT_FOCUS,
+  getFocusOption,
+  getLeague,
   type Fixture,
+  type FocusKey,
+  type LeagueDef,
+  type LeagueKey,
   type PlayedMatch,
   type TeamId,
   type TeamStanding,
@@ -10,7 +15,10 @@ import {
 
 export interface LeagueSnapshot {
   asOf: string;
+  /** ISO timestamp of last successful fetch (UTC). */
+  updatedAt?: string;
   source: "bundled" | "live";
+  leagueKey: LeagueKey;
   teams: TeamStanding[];
   remaining: Fixture[];
   played: PlayedMatch[];
@@ -19,74 +27,44 @@ export interface LeagueSnapshot {
 interface SnapshotFile {
   asOf: string;
   updatedAt?: string;
+  leagueId?: number;
+  seasonId?: number;
   teams: TeamStanding[];
   remaining: Fixture[];
   played: PlayedMatch[];
 }
 
-const file = snapshotJson as SnapshotFile;
+const BUNDLED_FILES: Record<LeagueKey, SnapshotFile> = {
+  u13m: u13SnapshotJson as SnapshotFile,
+  u12m: u12SnapshotJson as SnapshotFile,
+};
 
-export function bundledSnapshot(): LeagueSnapshot {
+export function bundledSnapshot(leagueKey: LeagueKey = "u13m"): LeagueSnapshot {
+  const file = BUNDLED_FILES[leagueKey];
   return {
     asOf: file.asOf,
+    updatedAt: file.updatedAt,
     source: "bundled",
+    leagueKey,
     teams: file.teams.map((t) => ({ ...t })),
     remaining: file.remaining.map((f) => ({ ...f })),
     played: file.played.map((m) => ({ ...m })),
   };
 }
 
-export function emptyTeamStats(): Record<TeamId, TeamStanding> {
-  const base: Record<
-    TeamId,
-    Omit<TeamStanding, "points" | "played" | "wins" | "losses" | "scored" | "conceded">
-  > = {
-    tornado: {
-      id: "tornado",
-      name: "TORNADO Rzeszów",
-      shortName: "Tornado",
-    },
-    sokol: {
-      id: "sokol",
-      name: "PGE Akademia Koszykówki Sokół Łańcut",
-      shortName: "Sokół Łańcut",
-    },
-    krosno: {
-      id: "krosno",
-      name: "Akademia Koszykówki Junior Basket MOSiR Krosno",
-      shortName: "Krosno",
-    },
-    siarka: {
-      id: "siarka",
-      name: "MKKS Siarka Tarnobrzeg",
-      shortName: "Siarka",
-    },
-    stal: {
-      id: "stal",
-      name: "ZKS Stal Stalowa Wola",
-      shortName: "Stal SW",
-    },
-    basket: {
-      id: "basket",
-      name: "UKS BASKET 15 Przemyśl",
-      shortName: "Basket 15",
-    },
-    wilki: {
-      id: "wilki",
-      name: "Wilki Rzeszów",
-      shortName: "Wilki",
-    },
-    dziki: {
-      id: "dziki",
-      name: "DZIKI MIELEC",
-      shortName: "Dziki",
-    },
-  };
+export function bundledSnapshotForFocus(
+  focusKey: FocusKey = DEFAULT_FOCUS,
+): LeagueSnapshot {
+  return bundledSnapshot(getFocusOption(focusKey).leagueKey);
+}
 
-  const out = {} as Record<TeamId, TeamStanding>;
-  for (const id of Object.keys(base) as TeamId[]) {
-    out[id] = {
-      ...base[id],
+export function emptyTeamStats(league: LeagueDef): Record<TeamId, TeamStanding> {
+  const out: Record<TeamId, TeamStanding> = {};
+  for (const team of league.teams) {
+    out[team.id] = {
+      id: team.id,
+      name: team.name,
+      shortName: team.shortName,
       points: 0,
       played: 0,
       wins: 0,
@@ -122,12 +100,16 @@ function h2hStats(
   return { points, diff: scored - conceded, scored };
 }
 
-export function buildTeamsFromPlayed(played: PlayedMatch[]): TeamStanding[] {
-  const teams = emptyTeamStats();
+export function buildTeamsFromPlayed(
+  played: PlayedMatch[],
+  league: LeagueDef,
+): TeamStanding[] {
+  const teams = emptyTeamStats(league);
 
   for (const m of played) {
     const home = teams[m.homeId];
     const away = teams[m.awayId];
+    if (!home || !away) continue;
     home.played += 1;
     away.played += 1;
     home.scored += m.homeScore;
@@ -177,16 +159,30 @@ export function strengthFromTeam(team: TeamStanding): number {
   return (team.scored - team.conceded) / team.played;
 }
 
-export function tornadoRemaining(snapshot: LeagueSnapshot): Fixture[] {
+export function focusRemaining(
+  snapshot: LeagueSnapshot,
+  focusTeamId: TeamId,
+): Fixture[] {
   return snapshot.remaining.filter(
-    (f) => f.homeId === FOCUS_TEAM || f.awayId === FOCUS_TEAM,
+    (f) => f.homeId === focusTeamId || f.awayId === focusTeamId,
   );
 }
 
-export function gamesLeftLabel(snapshot: LeagueSnapshot): number {
-  const tornado = snapshot.teams.find((t) => t.id === FOCUS_TEAM);
-  if (!tornado) return tornadoRemaining(snapshot).length;
-  return Math.max(0, GAMES_PER_TEAM - tornado.played);
+/** @deprecated use focusRemaining */
+export function tornadoRemaining(snapshot: LeagueSnapshot): Fixture[] {
+  return focusRemaining(snapshot, "tornado");
+}
+
+export function gamesLeftLabel(
+  snapshot: LeagueSnapshot,
+  focusTeamId: TeamId,
+  gamesPerTeam?: number,
+): number {
+  const league = getLeague(snapshot.leagueKey);
+  const limit = gamesPerTeam ?? league.gamesPerTeam;
+  const focus = snapshot.teams.find((t) => t.id === focusTeamId);
+  if (!focus) return focusRemaining(snapshot, focusTeamId).length;
+  return Math.max(0, limit - focus.played);
 }
 
 export function formatTodayPl(): string {
@@ -199,4 +195,25 @@ export function formatTodayPl(): string {
   })
     .format(now)
     .replace(/\//g, ".");
+}
+
+/** e.g. "16.12.2026, 19:48" in Europe/Warsaw */
+export function formatSnapshotStamp(snapshot: LeagueSnapshot): string {
+  if (snapshot.updatedAt) {
+    const d = new Date(snapshot.updatedAt);
+    if (!Number.isNaN(d.getTime())) {
+      return new Intl.DateTimeFormat("pl-PL", {
+        timeZone: "Europe/Warsaw",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      })
+        .format(d)
+        .replace(/\//g, ".");
+    }
+  }
+  return snapshot.asOf;
 }
