@@ -505,12 +505,7 @@ export function Simulator() {
         <ul className="mt-4 space-y-3 text-sm leading-relaxed text-stone-700">
           <li>
             Przycisk <strong>Odśwież wyniki</strong> pobiera aktualny terminarz
-            na żywo (przez publiczny reader — strona związku nie udostępnia
-            CORS).
-          </li>
-          <li>
-            Dodatkowo GitHub Actions raz dziennie zapisuje snapshot do repo
-            (`src/data/league-snapshot.json`) i odświeża stronę Pages.
+            z oficjalnej strony ligi.
           </li>
           <li>
             Źródło:{" "}
