@@ -1,6 +1,6 @@
 {
-  "asOf": "17.12.2026",
-  "updatedAt": "2026-12-17T18:48:46.158Z",
+  "asOf": "18.12.2026",
+  "updatedAt": "2026-12-17T23:27:12.771Z",
   "leagueId": 87,
   "seasonId": 29,
   "teams": [
@@ -8,12 +8,12 @@
       "id": "wilki",
       "name": "Wilki Rzeszów",
       "shortName": "Wilki",
-      "points": 8,
-      "played": 4,
-      "wins": 4,
+      "points": 10,
+      "played": 5,
+      "wins": 5,
       "losses": 0,
-      "scored": 310,
-      "conceded": 128
+      "scored": 407,
+      "conceded": 169
     },
     {
       "id": "tornado",
@@ -49,6 +49,17 @@
       "conceded": 191
     },
     {
+      "id": "wilki-ii",
+      "name": "Wilki Rzeszów II",
+      "shortName": "Wilki II",
+      "points": 7,
+      "played": 5,
+      "wins": 2,
+      "losses": 3,
+      "scored": 250,
+      "conceded": 246
+    },
+    {
       "id": "basket-i",
       "name": "UKS BASKET 15 Przemyśl I",
       "shortName": "Basket 15 I",
@@ -80,17 +91,6 @@
       "losses": 4,
       "scored": 156,
       "conceded": 271
-    },
-    {
-      "id": "wilki-ii",
-      "name": "Wilki Rzeszów II",
-      "shortName": "Wilki II",
-      "points": 6,
-      "played": 4,
-      "wins": 2,
-      "losses": 2,
-      "scored": 209,
-      "conceded": 149
     },
     {
       "id": "krosno",
@@ -127,13 +127,6 @@
     }
   ],
   "remaining": [
-    {
-      "id": "r2-wilki-wilki-ii",
-      "round": 2,
-      "date": "17.12.2026",
-      "homeId": "wilki",
-      "awayId": "wilki-ii"
-    },
     {
       "id": "r7-wilki-ii-siarka",
       "round": 7,
@@ -485,6 +478,12 @@
       "awayId": "basket-ii",
       "homeScore": 98,
       "awayScore": 21
+    },
+    {
+      "homeId": "wilki",
+      "awayId": "wilki-ii",
+      "homeScore": 97,
+      "awayScore": 41
     },
     {
       "homeId": "sokol",
