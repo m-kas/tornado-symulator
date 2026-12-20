@@ -1,6 +1,6 @@
 {
-  "asOf": "19.12.2026",
-  "updatedAt": "2026-12-19T22:52:34.072Z",
+  "asOf": "20.12.2026",
+  "updatedAt": "2026-12-20T15:01:05.790Z",
   "leagueId": 207,
   "seasonId": 29,
   "teams": [
@@ -63,23 +63,23 @@
       "id": "basket",
       "name": "UKS BASKET 15 Przemyśl",
       "shortName": "Basket 15",
-      "points": 12,
-      "played": 9,
-      "wins": 3,
+      "points": 14,
+      "played": 10,
+      "wins": 4,
       "losses": 6,
-      "scored": 605,
-      "conceded": 698
+      "scored": 679,
+      "conceded": 761
     },
     {
       "id": "wilki",
       "name": "Wilki Rzeszów",
       "shortName": "Wilki",
-      "points": 11,
-      "played": 9,
+      "points": 12,
+      "played": 10,
       "wins": 2,
-      "losses": 7,
-      "scored": 569,
-      "conceded": 757
+      "losses": 8,
+      "scored": 632,
+      "conceded": 831
     },
     {
       "id": "dziki",
@@ -94,13 +94,6 @@
     }
   ],
   "remaining": [
-    {
-      "id": "r13-wilki-basket",
-      "round": 13,
-      "date": "19.12.2026",
-      "homeId": "wilki",
-      "awayId": "basket"
-    },
     {
       "id": "r13-krosno-stal",
       "round": 13,
@@ -444,6 +437,12 @@
       "awayId": "tornado",
       "homeScore": 60,
       "awayScore": 81
+    },
+    {
+      "homeId": "wilki",
+      "awayId": "basket",
+      "homeScore": 63,
+      "awayScore": 74
     },
     {
       "homeId": "siarka",
