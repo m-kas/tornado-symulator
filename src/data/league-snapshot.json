@@ -1,6 +1,6 @@
 {
   "asOf": "20.12.2026",
-  "updatedAt": "2026-12-20T15:01:05.790Z",
+  "updatedAt": "2026-12-20T18:07:40.485Z",
   "leagueId": 207,
   "seasonId": 29,
   "teams": [
@@ -16,6 +16,17 @@
       "conceded": 675
     },
     {
+      "id": "krosno",
+      "name": "Akademia Koszykówki Junior Basket MOSiR Krosno",
+      "shortName": "Krosno",
+      "points": 17,
+      "played": 9,
+      "wins": 8,
+      "losses": 1,
+      "scored": 876,
+      "conceded": 504
+    },
+    {
       "id": "sokol",
       "name": "PGE Akademia Koszykówki Sokół Łańcut",
       "shortName": "Sokół Łańcut",
@@ -25,17 +36,6 @@
       "losses": 2,
       "scored": 698,
       "conceded": 511
-    },
-    {
-      "id": "krosno",
-      "name": "Akademia Koszykówki Junior Basket MOSiR Krosno",
-      "shortName": "Krosno",
-      "points": 15,
-      "played": 8,
-      "wins": 7,
-      "losses": 1,
-      "scored": 734,
-      "conceded": 480
     },
     {
       "id": "siarka",
@@ -52,12 +52,12 @@
       "id": "stal",
       "name": "ZKS Stal Stalowa Wola",
       "shortName": "Stal SW",
-      "points": 14,
-      "played": 9,
+      "points": 15,
+      "played": 10,
       "wins": 5,
-      "losses": 4,
-      "scored": 757,
-      "conceded": 659
+      "losses": 5,
+      "scored": 781,
+      "conceded": 801
     },
     {
       "id": "basket",
@@ -94,13 +94,6 @@
     }
   ],
   "remaining": [
-    {
-      "id": "r13-krosno-stal",
-      "round": 13,
-      "date": "20.12.2026",
-      "homeId": "krosno",
-      "awayId": "stal"
-    },
     {
       "id": "r14-stal-wilki",
       "round": 14,
@@ -443,6 +436,12 @@
       "awayId": "basket",
       "homeScore": 63,
       "awayScore": 74
+    },
+    {
+      "homeId": "krosno",
+      "awayId": "stal",
+      "homeScore": 142,
+      "awayScore": 24
     },
     {
       "homeId": "siarka",
