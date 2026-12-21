@@ -1,6 +1,6 @@
 {
   "asOf": "21.12.2026",
-  "updatedAt": "2026-12-20T23:13:03.514Z",
+  "updatedAt": "2026-12-21T18:34:35.012Z",
   "leagueId": 207,
   "seasonId": 29,
   "teams": [
@@ -95,18 +95,18 @@
   ],
   "remaining": [
     {
-      "id": "r14-stal-wilki",
-      "round": 14,
-      "date": "02.01.2027",
-      "homeId": "stal",
-      "awayId": "wilki"
-    },
-    {
       "id": "r14-tornado-sokol",
       "round": 14,
       "date": "02.01.2027",
       "homeId": "tornado",
       "awayId": "sokol"
+    },
+    {
+      "id": "r14-stal-wilki",
+      "round": 14,
+      "date": "02.01.2027",
+      "homeId": "stal",
+      "awayId": "wilki"
     },
     {
       "id": "r15-sokol-basket",
