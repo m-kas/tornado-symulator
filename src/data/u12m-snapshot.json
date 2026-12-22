@@ -1,6 +1,6 @@
 {
   "asOf": "22.12.2026",
-  "updatedAt": "2026-12-22T02:00:29.399Z",
+  "updatedAt": "2026-12-22T16:27:54.791Z",
   "leagueId": 87,
   "seasonId": 29,
   "teams": [
@@ -128,18 +128,18 @@
   ],
   "remaining": [
     {
-      "id": "r7-wilki-ii-siarka",
-      "round": 7,
-      "date": "17.01.2027",
-      "homeId": "wilki-ii",
-      "awayId": "siarka"
-    },
-    {
       "id": "r7-siarka-wilki",
       "round": 7,
       "date": "17.01.2027",
       "homeId": "siarka",
       "awayId": "wilki"
+    },
+    {
+      "id": "r7-wilki-ii-siarka",
+      "round": 7,
+      "date": "17.01.2027",
+      "homeId": "wilki-ii",
+      "awayId": "siarka"
     },
     {
       "id": "r8-basket-ii-krosno",
