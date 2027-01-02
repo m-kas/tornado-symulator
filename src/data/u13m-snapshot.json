@@ -1,6 +1,6 @@
 {
   "asOf": "02.01.2027",
-  "updatedAt": "2027-01-02T01:08:14.236Z",
+  "updatedAt": "2027-01-02T15:57:48.966Z",
   "leagueId": 207,
   "seasonId": 29,
   "teams": [
@@ -27,6 +27,17 @@
       "conceded": 504
     },
     {
+      "id": "stal",
+      "name": "ZKS Stal Stalowa Wola",
+      "shortName": "Stal SW",
+      "points": 17,
+      "played": 11,
+      "wins": 6,
+      "losses": 5,
+      "scored": 881,
+      "conceded": 864
+    },
+    {
       "id": "sokol",
       "name": "PGE Akademia Koszykówki Sokół Łańcut",
       "shortName": "Sokół Łańcut",
@@ -49,17 +60,6 @@
       "conceded": 735
     },
     {
-      "id": "stal",
-      "name": "ZKS Stal Stalowa Wola",
-      "shortName": "Stal SW",
-      "points": 15,
-      "played": 10,
-      "wins": 5,
-      "losses": 5,
-      "scored": 781,
-      "conceded": 801
-    },
-    {
       "id": "basket",
       "name": "UKS BASKET 15 Przemyśl",
       "shortName": "Basket 15",
@@ -74,12 +74,12 @@
       "id": "wilki",
       "name": "Wilki Rzeszów",
       "shortName": "Wilki",
-      "points": 12,
-      "played": 10,
+      "points": 13,
+      "played": 11,
       "wins": 2,
-      "losses": 8,
-      "scored": 632,
-      "conceded": 831
+      "losses": 9,
+      "scored": 695,
+      "conceded": 931
     },
     {
       "id": "dziki",
@@ -94,13 +94,6 @@
     }
   ],
   "remaining": [
-    {
-      "id": "r14-stal-wilki",
-      "round": 14,
-      "date": "02.01.2027",
-      "homeId": "stal",
-      "awayId": "wilki"
-    },
     {
       "id": "r14-tornado-sokol",
       "round": 14,
@@ -442,6 +435,12 @@
       "awayId": "stal",
       "homeScore": 142,
       "awayScore": 24
+    },
+    {
+      "homeId": "stal",
+      "awayId": "wilki",
+      "homeScore": 100,
+      "awayScore": 63
     },
     {
       "homeId": "siarka",
